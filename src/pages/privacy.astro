@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { person } from '../data/site';
+---
+<Base title="Privacy | The Andrea Kindley Team" description="What this website collects, what it doesn’t, and where Fairway’s own privacy policy applies.">
+  <div class="wrap prose" style="padding-block:clamp(2.5rem,6vw,5rem);max-width:calc(46rem + 2*var(--gutter))">
+    <h1>Privacy</h1>
+    <p>This page covers this website only. Fairway’s own policy applies once you use a Fairway site or application.</p>
+    <h2>What this site collects</h2>
+    <p>Only what you type into the contact form: your name, how to reach you, and your question. It’s used to answer you. This site sets no advertising or analytics cookies.</p>
+    <h2>The calculators</h2>
+    <p>The numbers you enter stay in your browser. They aren’t sent or saved anywhere.</p>
+    <h2>What not to send</h2>
+    <p>Please don’t put your Social Security number, account numbers or documents in the form or in an email. Use the secure link Andrea’s team gives you, or <a href={person.apply}>Fairway’s online application</a>.</p>
+    <h2>Links to other companies</h2>
+    <p>Applying, booking a call and reading reviews take you to services run by other companies, each with its own policy. Fairway’s is on <a href="https://www.fairway.com">fairway.com</a>.</p>
+    <h2>Questions</h2>
+    <p>Write to <a href={`mailto:${person.email}`}>{person.email}</a>, and ask for your details to be deleted if you’d like that.</p>
+  </div>
+</Base>

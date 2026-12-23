@@ -1,0 +1,6 @@
+---
+import { getCollection } from 'astro:content';
+import Article from '../../components/Article.astro';
+export const getStaticPaths = async () => (await getCollection('loans')).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+---
+<Article entry={Astro.props.entry} />

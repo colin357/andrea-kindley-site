@@ -1,0 +1,115 @@
+---
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import portrait from '../assets/andrea-kindley.jpg';
+import { person, company, office } from '../data/site';
+import { baseGraph } from '../data/schema';
+
+interface Props { title: string; description: string; graph?: object[]; type?: string; noindex?: boolean; preload?: string }
+const { title, description, graph = [], type = 'website', noindex = false } = Astro.props;
+const site = Astro.site!;
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1') || '/';
+const canonical = new URL(path, site).href;
+const p = await getImage({ src: portrait, width: 900, format: 'jpg' });
+const jsonld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [...baseGraph(site, p.src), ...graph] }).replace(/</g, '\\u003c');
+const nav: [string, string][] = [['Loans', '/loans'], ['Lake Norman', '/areas'], ['Questions', '/questions'], ['Calculators', '/calculators'], ['Reviews', '/reviews'], ['About', '/about']];
+const current = (href: string) => (path === href || path.startsWith(href + '/') ? 'page' : undefined);
+---
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  {noindex ? <meta name="robots" content="noindex" /> : <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />}
+  {!noindex && <link rel="canonical" href={canonical} />}
+  <meta property="og:site_name" content={person.team} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content={type} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={new URL('/og.jpg', site).href} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Andrea Kindley, mortgage loan officer in Mooresville, NC, NMLS #93066" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#02684b" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+  <link rel="preload" href="/red-hat-display.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/red-hat-text.woff2" as="font" type="font/woff2" crossorigin />
+  <script is:inline type="application/ld+json" set:html={jsonld} />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head">
+    <div class="wrap">
+      <a class="brand" href="/">The <b>Andrea Kindley</b> Team<span>{company.name}, Mooresville NC</span></a>
+      <nav class="nav desk" aria-label="Main">
+        {nav.map(([t, h]) => <a href={h} aria-current={current(h)}>{t}</a>)}
+        <a class="btn" href="/contact">Talk with Andrea</a>
+      </nav>
+      <details class="menu">
+        <summary>Menu</summary>
+        <nav class="nav" aria-label="Main, mobile">
+          {nav.map(([t, h]) => <a href={h} aria-current={current(h)}>{t}</a>)}
+          <a href="/realtors">For Realtors</a>
+          <a class="btn" href="/contact">Talk with Andrea</a>
+          <a class="btn line" href={`tel:${person.tel}`}>Call {person.phone}</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+  <main id="main"><slot /></main>
+  <footer class="foot dark deep">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <a class="brand" href="/">The <b>Andrea Kindley</b> Team</a>
+          <address>
+            {office.street}<br />{office.city}, {office.region} {office.zip}<br />
+            <a href={`tel:${person.tel}`}>Andrea: {person.phone}</a><br />
+            <a href={`tel:${office.tel}`}>Office: {office.phone}</a><br />
+            <a href={`mailto:${person.email}`}>{person.email}</a>
+          </address>
+        </div>
+        <nav aria-label="Loans"><h2>Loans</h2><ul>
+          <li><a href="/loans/bank-statement-loans">Bank statement loans</a></li>
+          <li><a href="/loans/jumbo-loans">Jumbo and luxury</a></li>
+          <li><a href="/loans/dscr-loans">DSCR investor loans</a></li>
+          <li><a href="/loans/asset-depletion-loans">Asset-based loans</a></li>
+          <li><a href="/loans/bridge-loans">Bridge loans</a></li>
+          <li><a href="/loans/first-time-home-buyers">First-time buyers</a></li>
+          <li><a href="/loans">All loan types</a></li>
+        </ul></nav>
+        <nav aria-label="Local"><h2>Around the lake</h2><ul>
+          <li><a href="/areas/mooresville-nc">Mooresville</a></li>
+          <li><a href="/areas/lake-norman-waterfront">Lake Norman waterfront</a></li>
+          <li><a href="/areas/davidson-cornelius-huntersville">Davidson, Cornelius and Huntersville</a></li>
+          <li><a href="/questions">Mortgage questions</a></li>
+          <li><a href="/calculators">Calculators</a></li>
+        </ul></nav>
+        <nav aria-label="Connect"><h2>Get in touch</h2><ul>
+          <li><a href="/about">About the team</a></li>
+          <li><a href="/reviews">Reviews</a></li>
+          <li><a href="/realtors">For Realtors</a></li>
+          <li><a href="/contact">Contact</a></li>
+          <li><a href={person.book}>Book a call</a></li>
+          <li><a href={person.apply}>Apply online</a></li>
+        </ul></nav>
+      </div>
+      <div class="legal">
+        <p class="eho">
+          <svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true"><path d="M17 0 0 9v5h3v16h28V14h3V9L17 0Zm10 26H7V11.600L17 6l10 5.600V26Z" fill="currentColor"/><path d="M11 13h12v3.600H11zm0 6h12v3.600H11z" fill="currentColor"/></svg>
+          Equal Housing Opportunity
+        </p>
+        <p>{person.name}, NMLS #{person.nmls}. {company.legal}, NMLS #{company.nmls}. {company.hq}, {company.hqPhone}. Check any license at <a href={person.nmlsRecord}>nmlsconsumeraccess.org</a>.</p>
+        <p>Andrea is licensed in Alabama (74203), Florida (LO64307), Georgia, North Carolina (I-114779), South Carolina (MLO-93066), Tennessee (93066) and Virginia (MLO-23163VA). Fairway is Georgia Residential Mortgage Licensee #21158.</p>
+        <p>This is not an offer to enter into an agreement or a commitment to lend. Not all customers will qualify. Programs, terms and conditions can change without notice. All products are subject to credit, income and property approval. Not all products are available in all states or for all dollar amounts. Other restrictions and limitations may apply. Fairway is not affiliated with any government agency. This site is general education, not legal, tax or financial advice.</p>
+        <p><a href="https://www.fairway.com/legal/legal-disclosures">Fairway legal disclosures</a> &nbsp; <a href="/privacy">Privacy</a> &nbsp; <a href="/credits">Photo credits</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

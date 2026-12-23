@@ -1,0 +1,27 @@
+---
+import IndexPage from '../../components/IndexPage.astro';
+import { licenses } from '../../data/site';
+---
+<IndexPage collection="areas" title="Lake Norman Mortgage Lender, NC | Andrea Kindley" h1="Home loans around Lake Norman"
+  description="Local mortgage guides for Mooresville, the Lake Norman waterfront, Davidson, Cornelius and Huntersville, with 2027 loan limits and state assistance by county."
+  lede="The lake touches four counties. They share a loan limit, but their taxes and state assistance limits differ, so it’s worth knowing which one a house is in.">
+  <div class="counties scroll" tabindex="0" role="region" aria-label="Loan limits by county">
+    <table>
+      <thead><tr><th scope="col">County</th><th scope="col">Lake towns</th><th scope="col">2027 conforming limit</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Iredell</th><td>Mooresville, Troutman</td><td>$855,400</td></tr>
+        <tr><th scope="row">Mecklenburg</th><td>Davidson, Cornelius, Huntersville</td><td>$855,400</td></tr>
+        <tr><th scope="row">Lincoln</th><td>Denver</td><td>$855,400</td></tr>
+        <tr><th scope="row">Catawba</th><td>Sherrills Ford, Terrell</td><td>$855,400</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div slot="after" class="after">
+    <h2>Buying somewhere else?</h2>
+    <p class="lede soft">Andrea is licensed in seven states: {licenses.map(([s]) => s).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</p>
+  </div>
+</IndexPage>
+<style>
+  .counties{margin-bottom:3.5rem;max-width:52rem}
+  .after{margin-top:4rem;max-width:44rem}.after p{margin-top:1rem}
+</style>

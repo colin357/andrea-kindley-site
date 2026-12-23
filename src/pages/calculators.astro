@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import Cta from '../components/Cta.astro';
+import { crumbs } from '../data/schema';
+const site = Astro.site!;
+const app = (name: string, id: string, description: string) => ({ '@type': 'WebApplication', name, url: new URL(`/calculators#${id}`, site).href, description, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } });
+const fields = {
+  pay: [['price', 'Home price', 450000, '$'], ['down', 'Down payment', 45000, '$'], ['rate', 'Interest rate', '', '%'], ['years', 'Years', 30, ''], ['tax', 'Property tax a year', 3200, '$'], ['ins', 'Home insurance a year', 1800, '$'], ['other', 'HOA and mortgage insurance a month', 0, '$']],
+  bank: [['dep', 'Total deposits', 360000, '$'], ['skip', 'Transfers and one-time deposits to leave out', 0, '$'], ['months', 'Months of statements', 12, ''], ['exp', 'Expense factor', 50, '%'], ['own', 'Your share of the business', 100, '%']],
+  dscr: [['rent', 'Monthly rent', 2800, '$'], ['pi', 'Loan payment a month', 1850, '$'], ['tax', 'Property tax a year', 3600, '$'], ['ins', 'Insurance a year', 1800, '$'], ['hoa', 'HOA dues a month', 100, '$']],
+} as const;
+const tools = [
+  { id: 'payment', key: 'pay', h: 'Monthly payment', p: 'Enter a rate you’ve been quoted. This site doesn’t publish rates, because yours depends on your credit, loan and the day.', note: 'An estimate only. Your tax and insurance bills will change over time.' },
+  { id: 'bank-statement', key: 'bank', h: 'Bank statement income', p: 'See how a lender might turn deposits into monthly income. The expense factor covers what the business spends. 50% is a common starting point for business accounts.', note: 'Lenders use different factors, and decide which deposits count.' },
+  { id: 'dscr', key: 'dscr', h: 'DSCR for a rental', p: 'Rent divided by the full payment. At 1.0, the rent covers the payment and nothing more.', note: 'Repairs, vacancy and management aren’t included.' },
+] as const;
+---
+<Base title="Mortgage, Bank Statement & DSCR Calculators | Kindley" description="Three free calculators: monthly mortgage payment, bank statement income for self-employed borrowers, and DSCR for rental property. No sign-up needed."
+  graph={[app('Mortgage payment calculator', 'payment', 'Estimates a monthly mortgage payment with taxes and insurance.'), app('Bank statement income calculator', 'bank-statement', 'Estimates monthly qualifying income from business deposits.'), app('DSCR calculator', 'dscr', 'Works out the debt service coverage ratio for a rental property.'), crumbs(site, [['Home', '/'], ['Calculators', '/calculators']])]}>
+  <div class="wrap intro">
+    <h1>Mortgage calculators</h1>
+    <p class="lede soft">Three quick sums to do before you call. Nothing you type leaves your browser.</p>
+    <nav aria-label="On this page"><a href="#payment">Monthly payment</a><a href="#bank-statement">Bank statement income</a><a href="#dscr">DSCR</a></nav>
+  </div>
+  {tools.map((t, i) => (
+    <section class:list={['band', i % 2 === 0 && 'mist']} id={t.id}>
+      <form class="wrap calc" data-calc={t.key}>
+        <div class="about"><h2>{t.h}</h2><p>{t.p}</p></div>
+        <div class="in">{fields[t.key].map(([n, label, v, unit]) => (
+          <label for={`${t.key}-${n}`}><span>{label}{unit && ` (${unit})`}</span><input id={`${t.key}-${n}`} name={n} type="number" inputmode="decimal" min="0" step="any" value={v} /></label>
+        ))}</div>
+        <output class="out" for={fields[t.key].map(([n]) => `${t.key}-${n}`).join(' ')}><b>&nbsp;</b><span></span></output>
+        <p class="soft note">{t.note}</p>
+      </form>
+    </section>
+  ))}
+  <Cta title="Want the lender’s version of these numbers?" />
+</Base>
+<script>
+  const usd = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  type V = Record<string, number>;
+  const calc: Record<string, (v: V) => [string, string]> = {
+    pay: (v) => {
+      const loan = v.price - v.down, n = v.years * 12, r = v.rate / 1200;
+      if (!(loan > 0)) return ['No loan needed', 'The down payment covers the price.'];
+      if (!(n > 0)) return ['Add the number of years', ''];
+      if (!v.rate) return ['Add an interest rate', `You’d be borrowing ${usd(loan)}.`];
+      const pi = (loan * r) / (1 - (1 + r) ** -n), extra = (v.tax + v.ins) / 12 + v.other;
+      return [`${usd(pi + extra)} a month`, `${usd(pi)} loan payment, plus ${usd(extra)} for taxes, insurance and dues, on a loan of ${usd(loan)}.`];
+    },
+    bank: (v) => {
+      if (!(v.months > 0)) return ['Add the number of months', ''];
+      const avg = Math.max(0, v.dep - v.skip) / v.months, inc = avg * (1 - Math.min(v.exp, 100) / 100) * (Math.min(v.own, 100) / 100);
+      return [`${usd(inc)} a month`, `From average deposits of ${usd(avg)} a month. That’s ${usd(inc * 12)} a year toward qualifying.`];
+    },
+    dscr: (v) => {
+      const pay = v.pi + (v.tax + v.ins) / 12 + v.hoa;
+      if (!(pay > 0)) return ['Add the loan payment', ''];
+      const d = v.rent / pay, gap = v.rent - pay;
+      return [`${d.toFixed(2)} DSCR`, `Full payment of ${usd(pay)} a month, which leaves ${gap < 0 ? 'a shortfall of ' : ''}${usd(Math.abs(gap))} before repairs and vacancy.`];
+    },
+  };
+  for (const f of document.querySelectorAll<HTMLFormElement>('form[data-calc]')) {
+    const [b, s] = [f.querySelector('.out b')!, f.querySelector('.out span')!];
+    const run = () => {
+      const v: V = {};
+      for (const i of f.querySelectorAll('input')) v[i.name] = Math.max(0, i.valueAsNumber || 0);
+      [b.textContent, s.textContent] = calc[f.dataset.calc!](v);
+    };
+    f.addEventListener('input', run);
+    f.addEventListener('submit', (e) => e.preventDefault());
+    run();
+  }
+</script>
+<style>
+  .intro{padding-block:clamp(2.5rem,6vw,5rem)}
+  .intro .lede{margin-block:1.2rem 1.6rem}
+  .intro nav{display:flex;flex-wrap:wrap;gap:.4rem 1.8rem}.intro nav a{padding:.4rem 0;font-weight:600}
+  .calc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:1.6rem clamp(2rem,6vw,6rem);align-items:start}
+  .about p{margin-top:1rem}
+  .in{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem 1.4rem;grid-row:span 3;align-items:end}
+  .in label{display:grid;gap:.4rem;font-weight:600;line-height:1.35}
+  input{font:400 1.1rem/1.4 var(--text);width:100%;min-height:3rem;padding:.6rem .85rem;border:1.5px solid #6d857b;border-radius:.4rem;background:#fff;color:var(--ink)}
+  .out{display:grid;gap:.5rem;border-top:3px solid var(--green);padding-top:1.1rem}
+  .out b{font:800 clamp(2rem,3.6vw,2.9rem)/1.1 var(--display);letter-spacing:-.02em;color:var(--green)}
+  .note{font-size:1rem}
+  @media (max-width:56rem){.calc{grid-template-columns:minmax(0,1fr)}.in{grid-row:auto}}
+</style>

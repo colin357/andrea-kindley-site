@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+const wm = (f: string) => `https://commons.wikimedia.org/wiki/File:${f}`;
+const un = (id: string) => `https://images.unsplash.com/photo-${id}`;
+---
+<Base title="Photo credits | Andrea Kindley" description="Sources and licenses for the photographs of people, homes and Lake Norman on this website." noindex>
+  <div class="wrap prose" style="padding-block:clamp(2.5rem,6vw,5rem)">
+    <h1>Photo credits</h1>
+    <p>Photos of Andrea, Jessica and Kim were provided by the team. People and homes in the other photos aren’t clients or listings.</p>
+    <h2>Lake Norman and Mooresville</h2>
+    <p>These have been resized, and some are cropped.</p>
+    <ul>
+      <li>Governors Island from the air: <a href={wm('Governors-Island-Lake-Norman.jpg')}>Christopher Sheridan</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+      <li>Peninsula Yacht Club: <a href={wm('Lake_Norman_-_Peninsula_Yacht_Club.jpg')}>LakeNormanMike</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></li>
+      <li>Lakefront house at dawn: <a href={wm('Lake_Norman_(51658786573).jpg')}>Sergiy Galyonkin</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></li>
+      <li>Main Street, Mooresville: <a href={wm('Mooresville_Historic_District_(Main_Street).jpg')}>Cdtew</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
+    </ul>
+    <h2>Stock photos</h2>
+    <p>From Unsplash, under the <a href="https://unsplash.com/license">Unsplash License</a>:</p>
+    <ul>
+      <li><a href={un('1556740738-b6a63e27c4df')}>Shop owner at a counter</a></li>
+      <li><a href={un('1556742049-0cfed4f6a45d')}>Shopkeeper and customer</a></li>
+      <li><a href={un('1503387762-592deb58ef4e')}>House plans</a></li>
+      <li><a href={un('1570129477492-45c003edd2be')}>Home with a wraparound porch</a></li>
+      <li><a href={un('1600585154340-be6161a56a0c')}>Modern home at dusk</a></li>
+      <li><a href={un('1564013799919-ab600027ffc6')}>White home with a pool</a></li>
+      <li><a href={un('1556912172-45b7abe8b7e1')}>Kitchen</a></li>
+      <li><a href={un('1439066615861-d1af74d74000')}>Wooden dock</a></li>
+    </ul>
+  </div>
+</Base>

@@ -1,0 +1,80 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import dock from '../assets/dock.jpg';
+import { crumbs, ids } from '../data/schema';
+import { person, office, licenses } from '../data/site';
+// With PUBLIC_LEAD_ENDPOINT set, the form posts JSON there (Total Expert, Zapier and so on). Without it, it opens an email to Andrea.
+const endpoint = import.meta.env.PUBLIC_LEAD_ENDPOINT || '';
+---
+<Base title="Contact Andrea Kindley, Mortgage Lender | 704-902-6371" description="Call Andrea Kindley at 704-902-6371, book a time, or visit 114 Morlake Drive, Suite 102, Mooresville, NC 28117. Fairway, NMLS #93066."
+  graph={[{ '@type': 'ContactPage', url: new URL('/contact', Astro.site).href, mainEntity: { '@id': ids(Astro.site!).business } }, crumbs(Astro.site!, [['Home', '/'], ['Contact', '/contact']])]}>
+  <div class="wrap grid">
+    <div>
+      <h1>Talk with Andrea</h1>
+      <p class="lede">You don’t need perfect paperwork or a house picked out. Tell her how you earn, what you’d like to buy and when.</p>
+      <dl>
+        <div><dt>Cell</dt><dd><a href={`tel:${person.tel}`}>{person.phone}</a></dd></div>
+        <div><dt>Office</dt><dd><a href={`tel:${office.tel}`}>{office.phone}</a></dd></div>
+        <div><dt>Email</dt><dd><a href={`mailto:${person.email}`}>{person.email}</a></dd></div>
+        <div><dt>Visit</dt><dd>{office.street}<br />{office.city}, {office.region} {office.zip}<br /><a href={office.map}>Get directions</a></dd></div>
+        <div><dt>Book</dt><dd><a href={person.book}>Choose a time online</a></dd></div>
+        <div><dt>Apply</dt><dd><a href={person.apply}>Start a secure application</a><br /><a href={person.app}>Or use the FairwayNOW app</a></dd></div>
+      </dl>
+    </div>
+    <form action={`mailto:${person.email}`} method="get" data-endpoint={endpoint} data-email={person.email}>
+      <h2>Send a question</h2>
+      <label>Your name<input name="name" autocomplete="name" required /></label>
+      {endpoint && <label>Email or phone<input name="contact" required /></label>}
+      <label>How do you get paid?
+        <select name="income"><option>I own a business</option><option>1099 or commission</option><option>Salary or hourly</option><option>Retired, or living on savings</option><option>Rental income</option><option>A mix, or not sure</option></select></label>
+      <label>Where are you buying?
+        <select name="state">{licenses.map(([s]) => <option>{s}</option>)}</select></label>
+      <label>When?
+        <select name="timing"><option>Just looking into it</option><option>Within a year</option><option>Within three months</option><option>I’m under contract</option><option>I want to refinance</option></select></label>
+      <label>What would you like to know?<textarea name="body" rows="5" required></textarea></label>
+      <p class="soft">Please leave out Social Security numbers, account numbers and documents. We’ll use your details to answer you. See the <a href="/privacy">privacy page</a>.</p>
+      <button class="btn" type="submit">{endpoint ? 'Send my question' : 'Open an email to Andrea'}</button>
+      <p class="status" role="status"></p>
+    </form>
+  </div>
+  <Image class="dock" src={dock} alt="" widths={[800, 1400, 2000]} sizes="100vw" />
+</Base>
+<script>
+  const form = document.querySelector<HTMLFormElement>('form[data-email]')!;
+  const status = form.querySelector('.status')!;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    const { endpoint, email } = form.dataset;
+    if (!endpoint) {
+      const body = `${d.body}\n\nIncome: ${d.income}\nBuying in: ${d.state}\nTiming: ${d.timing}\n\n${d.name}`;
+      location.href = `mailto:${email}?subject=${encodeURIComponent('Mortgage question from ' + d.name)}&body=${encodeURIComponent(body)}`;
+      status.textContent = `Your email app should open with the message written. If it doesn’t, write to ${email}.`;
+      return;
+    }
+    const btn = form.querySelector('button')!;
+    btn.disabled = true; status.textContent = 'Sending…';
+    try {
+      const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, source: 'website' }) });
+      if (!r.ok) throw new Error(String(r.status));
+      form.reset(); status.textContent = 'Your question is on its way to Andrea.';
+    } catch { status.textContent = `That didn’t send. Please call or email ${email} instead.`; }
+    btn.disabled = false;
+  });
+</script>
+<style>
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3rem clamp(3rem,7vw,7rem);padding-block:clamp(2.5rem,6vw,5.5rem) var(--gap);align-items:start}
+  .lede{margin-block:1.3rem 2.2rem}
+  dl>div{display:grid;grid-template-columns:6rem minmax(0,1fr);padding-block:1rem;border-top:1px solid var(--line)}
+  dt{font-weight:700}
+  dd{font-size:1.1rem;overflow-wrap:anywhere}
+  form{background:var(--mist);padding:clamp(1.5rem,3.5vw,3rem);display:grid;gap:1.2rem}
+  form h2{font-size:1.7rem}
+  label{display:grid;gap:.4rem;font-weight:600}
+  input,select,textarea{font:400 1.05rem/1.4 var(--text);color:var(--ink);background:#fff;border:1.5px solid #6d857b;border-radius:.4rem;padding:.7rem .85rem;width:100%;min-height:3rem}
+  .btn{justify-self:start}
+  .status:empty{display:none}.status{font-weight:600}
+  .dock{width:100%;height:clamp(14rem,34vw,30rem);object-fit:cover;object-position:50% 70%}
+  @media (max-width:56rem){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>

@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import Rows from '../components/Rows.astro';
+---
+<Base title="Page not found | Andrea Kindley" description="That page isn’t here. Try the loan guides, the questions library or the contact page." noindex>
+  <div class="wrap band">
+    <h1>That page isn’t here</h1>
+    <p class="lede soft" style="margin-block:1.2rem 2.5rem">The link may be old. One of these will probably get you where you were going.</p>
+    <Rows items={[
+      { href: '/loans', title: 'Loans', text: 'Every loan type, sorted by who it suits.' },
+      { href: '/questions', title: 'Questions', text: 'Self-employment, North Carolina rules, loan limits and more.' },
+      { href: '/contact', title: 'Contact', text: 'Andrea’s cell, email and office.' },
+    ]} />
+  </div>
+</Base>

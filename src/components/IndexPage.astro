@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Rows from './Rows.astro';
+import Cta from './Cta.astro';
+import { crumbs } from '../data/schema';
+const { collection, title, description, h1, lede } = Astro.props;
+const items = (await getCollection(collection)).sort((a: any, b: any) => a.data.order - b.data.order);
+const site = Astro.site!;
+const graph = [
+  { '@type': 'CollectionPage', name: h1, url: new URL(`/${collection}`, site).href, mainEntity: { '@type': 'ItemList', itemListElement: items.map((e: any, i: number) => ({ '@type': 'ListItem', position: i + 1, name: e.data.title, url: new URL(`/${collection}/${e.id}`, site).href })) } },
+  crumbs(site, [['Home', '/'], [h1, `/${collection}`]]),
+];
+---
+<Base title={title} description={description} graph={graph}>
+  <div class="wrap band">
+    <h1>{h1}</h1>
+    <p class="lede soft">{lede}</p>
+    <slot />
+    <Rows items={items.map((e: any) => ({ href: `/${collection}/${e.id}`, title: collection === 'questions' ? e.data.title : e.data.short, text: e.data.fits ? e.data.fits : e.data.description }))} />
+    <slot name="after" />
+  </div>
+  <Cta />
+</Base>
+<style>
+  .band{padding-top:clamp(2.5rem,6vw,5rem)}
+  .lede{max-width:44rem;margin-block:1.3rem 2.8rem}
+</style>

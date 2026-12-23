@@ -1,0 +1,18 @@
+{
+  "name": "andrea-kindley-site",
+  "description": "Website for Andrea Kindley, branch manager (NMLS #93066), Fairway",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "node scripts/check.mjs",
+    "test": "astro build && node scripts/check.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.3",
+    "sharp": "^0.35.6"
+  }
+}

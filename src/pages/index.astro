@@ -1,0 +1,143 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Rows from '../components/Rows.astro';
+import Faq from '../components/Faq.astro';
+import Cta from '../components/Cta.astro';
+import lake from '../assets/lake-norman.jpg';
+import portrait from '../assets/andrea-kindley.jpg';
+import marina from '../assets/yacht-club.jpg';
+import { person, reviews, quotes } from '../data/site';
+import { faqPage } from '../data/schema';
+
+const paid = [
+  { href: '/loans/bank-statement-loans', title: 'I own a business', text: '12 or 24 months of deposits, or a profit and loss statement, can stand in for tax returns.' },
+  { href: '/questions/mortgage-when-you-write-off-expenses', title: 'I’m on 1099s and write a lot off', text: 'See what a lender adds back, and what to do when that isn’t enough.' },
+  { href: '/loans/first-time-home-buyers', title: 'I get a regular paycheck', text: 'Conventional, FHA and state assistance, starting with your first home.' },
+  { href: '/loans/asset-depletion-loans', title: 'I’m retired, or living on savings', text: 'Investments and retirement accounts can count as income without being sold.' },
+  { href: '/loans/dscr-loans', title: 'I collect rent', text: 'A DSCR loan qualifies the property on its rent instead of your personal income.' },
+  { href: '/loans/va-loans', title: 'I’m serving, or I served', text: 'A VA loan usually needs no down payment and has no monthly mortgage insurance.' },
+  { href: '/loans/bridge-loans', title: 'My money is in the house I live in', text: 'A bridge loan uses that equity to buy the next place first.' },
+];
+const faqs = [
+  { q: 'Who is Andrea Kindley?', a: 'Andrea Kindley is a mortgage loan officer and branch manager with Fairway in Mooresville, North Carolina, NMLS #93066. She has 24 years of experience and specializes in loans for self-employed borrowers, luxury and waterfront buyers, investors and retirees.' },
+  { q: 'Can I get a mortgage in Mooresville without tax returns?', a: 'Yes, if you’re self-employed. A bank statement loan uses 12 or 24 months of business or personal deposits to work out your income, and a P&L loan uses a profit and loss statement. Investors can use a DSCR loan, which looks at the rent.' },
+  { q: 'What is the loan limit for Lake Norman homes in 2027?', a: 'The conforming limit is $855,400 for a one-unit home in Iredell, Mecklenburg, Catawba and Lincoln counties. Loans above that are jumbo loans, which Andrea’s team also arranges.' },
+  { q: 'Which states does Andrea lend in?', a: 'North Carolina, South Carolina, Georgia, Florida, Tennessee, Alabama and Virginia.' },
+  { q: 'How quickly can I get a preapproval?', a: 'Andrea reviews files herself and can often give a same-day preapproval when the documents are complete and organized.' },
+];
+---
+<Base title="Mooresville NC Mortgage Lender | Andrea Kindley, Fairway" description="Andrea Kindley arranges home loans for business owners, lake-home buyers, investors and first-time buyers around Lake Norman. 24 years in lending. NMLS #93066." graph={[faqPage(faqs)]}>
+  <section class="hero dark">
+    <Image src={lake} alt="Aerial view of waterfront homes and docks on Governors Island, Lake Norman, North Carolina" widths={[800, 1400, 2000, 2800]} sizes="100vw" loading="eager" fetchpriority="high" quality={72} />
+    <div class="wrap">
+      <h1>A Mooresville mortgage lender who knows how business owners get paid</h1>
+      <div>
+        <p class="lede">Andrea Kindley has spent 24 years in lending. When a tax return tells your story, she uses it. When it doesn’t, she works from bank statements, assets or rent.</p>
+        <div class="btns"><a class="btn" href="/contact">Talk with Andrea</a><a class="btn line" href={person.apply}>Apply online</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band wrap paid">
+    <div>
+      <h2>How do you get paid?</h2>
+      <p class="lede soft">The answer decides which loans will work. Choose the line that sounds like you.</p>
+      <p><a href="/loans">See every loan type</a></p>
+    </div>
+    <Rows items={paid} />
+  </section>
+
+  <section class="night dark andrea">
+    <Image src={portrait} alt="Andrea Kindley, mortgage loan officer and branch manager" widths={[500, 900, 1200]} sizes="(max-width:56rem) 100vw, 45vw" />
+    <div>
+      <h2>You get Andrea’s cell number, and she reviews your file.</h2>
+      <p class="lede">She runs Fairway’s Mooresville branch and specializes in people a standard form doesn’t describe well: owners, investors, retirees and buyers on the water.</p>
+      <p>Clients have rated her {reviews.score} out of 5 across {reviews.count} reviews on Experience.com, as of {reviews.asOf}.</p>
+      <div class="btns"><a class="btn" href={`tel:${person.tel}`}>Call {person.phone}</a><a class="btn line" href="/about">Meet the team</a></div>
+    </div>
+  </section>
+
+  <section class="band wrap lake">
+    <div class="copy">
+      <h2>Buying on Lake Norman comes with its own homework</h2>
+      <p class="lede soft">A dock permit doesn’t pass to you automatically. A septic permit can cap the bedrooms. And a loan above $855,400 follows jumbo rules in all four lake counties in 2027.</p>
+      <ul>
+        <li><a href="/areas/lake-norman-waterfront">Financing a waterfront home</a></li>
+        <li><a href="/questions/lake-norman-dock-permits">What happens to the dock permit</a></li>
+        <li><a href="/loans/jumbo-loans">Jumbo and luxury loans</a></li>
+        <li><a href="/areas/mooresville-nc">Buying in Mooresville</a></li>
+        <li><a href="/areas/davidson-cornelius-huntersville">Davidson, Cornelius and Huntersville</a></li>
+      </ul>
+    </div>
+    <Image src={marina} alt="Aerial view of the Peninsula Yacht Club marina on Lake Norman in Cornelius, North Carolina" widths={[480, 800, 1200]} sizes="(max-width:56rem) 100vw, 50vw" />
+  </section>
+
+  <section class="band mist">
+    <div class="wrap">
+      <h2>From your first call to the closing table</h2>
+      <ol class="steps">
+        <li><h3>You talk with Andrea</h3><p>Income, savings, and what you want to buy. She tells you which loans are worth pricing and which aren’t.</p></li>
+        <li><h3>Kim opens the file</h3><p>Kim Yates reviews your application and asks for the income and asset documents that matter.</p></li>
+        <li><h3>Andrea reviews it</h3><p>Organized files can often be preapproved the same day. Upfront underwriting is available for complicated income.</p></li>
+        <li><h3>Jessica sees it through</h3><p>Jessica Jarvis manages the documents from contract to closing, and keeps you posted along the way.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band wrap said">
+    <h2>What clients say</h2>
+    <div>
+      {quotes.slice(0, 3).map((q) => <figure><blockquote>“{q.text}”</blockquote><figcaption class="soft">{q.who}, {q.where}. {q.when}, Experience.com</figcaption></figure>)}
+    </div>
+    <p><a href="/reviews">Read more reviews</a></p>
+  </section>
+
+  <section class="band wrap ask">
+    <div><h2>Quick answers</h2><p class="soft">There are longer ones in <a href="/questions">the questions library</a>.</p></div>
+    <Faq items={faqs} />
+  </section>
+  <Cta />
+</Base>
+<style>
+  .hero{position:relative;display:grid;align-items:end;min-height:min(50rem,calc(100svh - 4.7rem));background:#0c4a63;isolation:isolate}
+  .hero>:global(img){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;z-index:-2}
+  .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgb(3 38 55/.88),rgb(3 38 55/.62) 34%,rgb(3 38 55/0) 66%)}
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:1.5rem clamp(2rem,5vw,5rem);align-items:end;padding-block:18rem clamp(2.5rem,5vw,4.5rem)}
+  .hero h1{font-size:clamp(2.35rem,4.9vw,4.1rem)}
+  .hero .btns{margin-top:1.6rem}
+  .paid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:2.5rem clamp(2rem,6vw,6rem)}
+  .paid>div>*+*{margin-top:1.2rem}
+  .andrea{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);align-items:center;gap:clamp(2rem,5vw,5rem);padding-right:var(--gutter)}
+  .andrea>:global(img){width:100%;height:100%;max-height:44rem;object-fit:cover;object-position:50% 20%}
+  .andrea>:global(img){mask-image:linear-gradient(to left,transparent,#000 12%)}
+  .andrea>div{padding-block:clamp(3rem,6vw,6rem);display:grid;gap:1.4rem}
+  .andrea .btns{margin-top:.6rem}
+  .lake{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2.5rem clamp(2rem,6vw,6rem);align-items:center;padding-right:0}
+  .lake :global(img){width:100%;height:100%;object-fit:cover;min-height:24rem}
+  .lake .copy>*+*{margin-top:1.3rem}
+  .lake ul{list-style:none;padding:0}
+  .lake li a{display:inline-block;padding:.45rem 0;font-weight:600;font-size:1.1rem}
+  .steps{list-style:none;padding:0;margin-top:2.6rem;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem}
+  .steps li{border-top:3px solid var(--green);padding-top:1.2rem}
+  .steps p{margin-top:.6rem}
+  .said>div{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:2.5rem clamp(2rem,6vw,6rem);margin-block:2.2rem}
+  .said figure:first-child{grid-row:span 2}
+  .said blockquote{font-size:1.2rem;line-height:1.5}
+  .said figure:first-child blockquote{font:600 clamp(1.5rem,2.7vw,2.2rem)/1.32 var(--display);letter-spacing:-.015em;color:var(--green)}
+  .said figcaption{margin-top:.9rem}
+  .ask{padding-top:0;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:1.5rem clamp(2rem,6vw,6rem)}
+  .ask p{margin-top:1rem}
+  @media (max-width:60rem){.steps{grid-template-columns:1fr 1fr}}
+  @media (max-width:56rem){
+    .hero .wrap,.paid,.andrea,.lake,.said>div,.ask{grid-template-columns:minmax(0,1fr)}
+    .hero .wrap{padding-top:15rem}
+    .hero>:global(img){object-position:42% 100%;height:74%}
+    .hero{background:#032637}
+    .hero::before{background:linear-gradient(to top,#032637 27%,rgb(3 38 55/.55) 48%,rgb(3 38 55/0) 72%)}
+    .andrea{padding-right:0;gap:0}.andrea>div{padding:2rem var(--gutter) 3.5rem}
+    .andrea>:global(img){aspect-ratio:1/1;height:auto;mask-image:none}
+    .lake{padding-bottom:0}.lake>:global(img){margin-left:calc(var(--gutter)*-1);width:100vw;max-width:none;min-height:0}
+  }
+  @media (max-width:36rem){.steps{grid-template-columns:minmax(0,1fr);gap:1.6rem}}
+</style>

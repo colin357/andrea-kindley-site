@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import Cta from '../components/Cta.astro';
+import { person, reviews, quotes } from '../data/site';
+import { crumbs } from '../data/schema';
+---
+<Base title="Andrea Kindley Reviews | Mooresville Mortgage Lender" description="Andrea Kindley is rated 4.92 out of 5 across 736 client reviews on Experience.com. Read what buyers in Mooresville, Davidson, Cornelius and Troutman said."
+  graph={[crumbs(Astro.site!, [['Home', '/'], ['Reviews', '/reviews']])]}>
+  <section class="wrap band">
+    <h1>{reviews.score} out of 5, from {reviews.count} reviews</h1>
+    <p class="lede soft">That’s Andrea’s score on Experience.com as of {reviews.asOf}, which includes reviews from Zillow. The ones below are word for word.</p>
+    <div class="list">
+      {quotes.map((q) => <figure><blockquote>“{q.text}”</blockquote><figcaption class="soft">{q.who}, {q.where}<br />{q.when}</figcaption></figure>)}
+    </div>
+    <div class="btns"><a class="btn" href={person.reviews}>Read all of them on Experience.com</a><a class="btn line" href={person.zillow}>See Andrea on Zillow</a></div>
+  </section>
+  <Cta />
+</Base>
+<style>
+  .band{padding-top:clamp(2.5rem,6vw,5rem)}
+  .lede{max-width:44rem;margin-block:1.3rem 2.5rem}
+  figure{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,3fr);gap:1rem clamp(2rem,6vw,6rem);padding-block:2.2rem;border-top:1px solid var(--line)}
+  blockquote{font:600 clamp(1.25rem,2vw,1.6rem)/1.42 var(--display);letter-spacing:-.012em}
+  .btns{margin-top:1.5rem}
+  @media (max-width:48rem){figure{grid-template-columns:minmax(0,1fr)}}
+</style>

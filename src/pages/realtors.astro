@@ -1,0 +1,47 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Cta from '../components/Cta.astro';
+import Faq from '../components/Faq.astro';
+import img from '../assets/modern.jpg';
+import { crumbs, faqPage } from '../data/schema';
+const faqs = [
+  { q: 'Can you look at a buyer another lender turned down?', a: 'Yes. Send Andrea the reason they were given. Self-employed buyers are often declined on tax returns when a bank statement or P&L loan would have been a better fit from the start.' },
+  { q: 'Can my client make an offer without a home-sale contingency?', a: 'Sometimes. A bridge loan or qualifying with both payments can remove it. Andrea will need the likely sale price of the current home and the balance owed.' },
+  { q: 'Who does my client hear from?', a: 'Andrea for the loan itself, Kim Yates when the file opens, and Jessica Jarvis from contract to closing.' },
+];
+---
+<Base title="For Lake Norman Realtors | Andrea Kindley Team, Fairway" description="How the Andrea Kindley Team works with Realtors around Lake Norman. Same-day file reviews, upfront underwriting and options for hard-to-document buyers."
+  graph={[crumbs(Astro.site!, [['Home', '/'], ['For Realtors', '/realtors']]), faqPage(faqs)]}>
+  <section class="top">
+    <div class="copy">
+      <h1>For Realtors with a buyer who doesn’t fit the form</h1>
+      <p class="lede">Andrea reviews organized files the same day where she can, offers upfront underwriting, and works with bank statement, asset-based, DSCR and bridge loans as well as the usual ones.</p>
+      <div class="btns"><a class="btn" href="/contact">Send Andrea a scenario</a></div>
+    </div>
+    <Image src={img} alt="A modern two-story home lit from inside at dusk" widths={[600, 1000, 1600]} sizes="(max-width:56rem) 100vw, 45vw" loading="eager" />
+  </section>
+  <section class="band wrap two">
+    <h2>When to call before you write the offer</h2>
+    <div class="prose">
+      <ul>
+        <li><strong>The buyer owns a business.</strong> Find out which documents their approval is based on. <a href="/questions/mortgage-when-you-write-off-expenses">Write-offs can change the answer.</a></li>
+        <li><strong>The price is near $1 million.</strong> A few thousand dollars down can decide whether the loan is <a href="/questions/2027-conforming-loan-limit-lake-norman">conforming or jumbo</a>.</li>
+        <li><strong>They have a house to sell.</strong> A <a href="/loans/bridge-loans">bridge loan</a> may take the contingency out.</li>
+        <li><strong>It’s on the water.</strong> <a href="/questions/lake-norman-dock-permits">Dock permits</a>, septic and few comparable sales all affect timing.</li>
+        <li><strong>Due diligence is short.</strong> Tell the team the date so the loan is worked to it.</li>
+      </ul>
+      <p>Kim Yates handles marketing with Realtor partners. Reach her through <a href="/contact">the contact page</a>.</p>
+    </div>
+  </section>
+  <section class="band wrap two last"><h2>What agents ask</h2><Faq items={faqs} /></section>
+  <Cta title="Got a buyer in mind?" text="Call with the outline: income type, price, down payment and closing date. That’s enough for a first answer." />
+</Base>
+<style>
+  .top{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,9fr)}
+  .copy{padding:clamp(2.5rem,6vw,6rem) clamp(2rem,5vw,5rem) clamp(2.5rem,6vw,6rem) var(--gutter);display:grid;gap:1.5rem;align-content:center}
+  .top :global(img){width:100%;height:100%;object-fit:cover;min-height:20rem}
+  .two{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:1.8rem clamp(2rem,6vw,6rem)}
+  .last{padding-top:0}
+  @media (max-width:56rem){.top,.two{grid-template-columns:minmax(0,1fr)}.copy{padding-right:var(--gutter)}.top :global(img){min-height:0}}
+</style>
